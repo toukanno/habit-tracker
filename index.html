@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>健康習慣トラッカー</title><style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+header{padding:2rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,#001a0a,#0f172a)}
+h1{font-size:1.8rem;margin-bottom:.4rem}.sub{color:#94a3b8;font-size:.9rem}
+main{max-width:700px;margin:2rem auto;padding:0 1.5rem}
+.panel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}
+h2{color:#10b981;margin-bottom:1rem;font-size:1.05rem}
+.btn{padding:.7rem 1.5rem;background:#10b981;border:none;border-radius:6px;color:#000;cursor:pointer;font-size:.9rem;font-family:inherit;font-weight:700;margin:.3rem;transition:opacity .2s}.btn:hover{opacity:.8}
+input,select{width:100%;padding:.7rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#e2e8f0;font-family:inherit;font-size:.9rem;margin:.3rem 0}
+input:focus,select:focus{outline:none;border-color:#10b981}
+label{font-size:.85rem;color:#94a3b8}
+.big{font-size:2.5rem;font-weight:900;color:#10b981;text-align:center}
+</style></head><body>
+<header><h1>✅ 健康習慣トラッカー</h1><p class="sub">毎日の健康習慣をチェックして継続</p></header>
+<main><div class="panel">
+<h2>習慣を追加</h2>
+<input type="text" id="habit_name" placeholder="例: 朝の体操、野菜を食べる、早寝">
+<button class="btn" onclick="addHabit()" style="margin-top:.5rem">追加</button>
+</div>
+<div class="panel">
+<h2>今日の習慣チェック</h2>
+<div id="habits-list"></div>
+<div id="progress-msg" style="margin-top:1rem;color:#94a3b8;font-size:.9rem;text-align:center"></div>
+</div></main><script>
+function getHabits(){return JSON.parse(localStorage.getItem("habits")||"[]");}
+function saveHabits(d){localStorage.setItem("habits",JSON.stringify(d));}
+function getTodayKey(){return "check_"+new Date().toISOString().slice(0,10);}
+function getToday(){return JSON.parse(localStorage.getItem(getTodayKey())||"{}");}
+function saveToday(d){localStorage.setItem(getTodayKey(),JSON.stringify(d));}
+function addHabit(){
+  const name=document.getElementById("habit_name").value.trim();
+  if(!name)return;
+  const d=getHabits();d.push({id:Date.now(),name});saveHabits(d);
+  document.getElementById("habit_name").value="";render();
+}
+function toggle(id){const d=getToday();d[id]=!d[id];saveToday(d);render();}
+function remove(id){const d=getHabits().filter(h=>h.id!==id);saveHabits(d);render();}
+function render(){
+  const habits=getHabits();const today=getToday();
+  const done=habits.filter(h=>today[h.id]).length;
+  const pct=habits.length?Math.round(done/habits.length*100):0;
+  document.getElementById("habits-list").innerHTML=habits.length?habits.map(h=>
+    '<div style="display:flex;align-items:center;gap:.5rem;padding:.7rem;background:'+(today[h.id]?"rgba(16,185,129,.1)":"rgba(255,255,255,.03)")+';border:1px solid '+(today[h.id]?"rgba(16,185,129,.3)":"rgba(255,255,255,.08)")+';border-radius:8px;margin-bottom:.4rem;cursor:pointer" onclick="toggle('+h.id+')">'+
+    '<span style="font-size:1.2rem">'+(today[h.id]?"✅":"⬜")+'</span>'+
+    '<span style="flex:1">'+h.name+'</span>'+
+    '<button onclick="event.stopPropagation();remove('+h.id+')" style="background:none;border:none;color:#475569;cursor:pointer;font-size:.8rem">×</button></div>'
+  ).join(""):'<div style="color:#475569;font-size:.85rem;text-align:center">習慣を追加してください</div>';
+  document.getElementById("progress-msg").textContent=habits.length?done+"/"+habits.length+" 完了（"+pct+"%）":"";
+}
+render();</script></body></html>
