@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する健康習慣トラッカーアプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/habit-tracker/
+
+## ライセンス
+
+[MIT License](LICENSE)
